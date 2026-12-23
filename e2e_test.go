@@ -575,8 +575,11 @@ func startClickHouseContainer(ctx context.Context, containerName string) (testco
 
 func startMinioContainer(ctx context.Context, containerName string) (testcontainers.Container, error) {
 	req := testcontainers.ContainerRequest{
-		Name:         sanitizeContainerName(containerName),
-		Image:        "docker.io/minio/minio:latest",
+		Name: sanitizeContainerName(containerName),
+		// MinIO withdrew its community images from Docker Hub and Quay after
+		// moving to AIStor; Chainguard publishes the same server.
+		Image:        "cgr.dev/chainguard/minio:latest",
+		User:         "0",
 		ExposedPorts: []string{"9000/tcp"},
 		Env: map[string]string{
 			"MINIO_ROOT_USER":     "minio_secret",
@@ -587,8 +590,8 @@ func startMinioContainer(ctx context.Context, containerName string) (testcontain
 		Cmd:        []string{"-c", "mkdir -p /minio/data/clickhouse && minio server /minio/data"},
 		WaitingFor: wait.ForExec(
 			[]string{
-				"sh", "-c",
-				"ls -lah /minio/data/clickhouse/ && curl -skL http://localhost:9000/",
+				"bash", "-c",
+				"ls -lah /minio/data/clickhouse/ && exec 3<>/dev/tcp/localhost/9000",
 			},
 		).WithStartupTimeout(15 * time.Second).WithPollInterval(1 * time.Second),
 	}
