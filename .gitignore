@@ -1,6 +1,10 @@
 .aider*
+.omc/
+.omx/
 .env
 .idea/
 .vscode/
 coverage.out
 AGENTS.md
+GLAUDE.md
+GEMINI.md
